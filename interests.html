@@ -1,0 +1,222 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FeedWise — Make it yours.</title>
+
+    <link rel="stylesheet" href="auth.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<main class="onboarding">
+
+    <header class="onboard-header">
+        <a class="brand" href="index.html">feedwise<span>.</span></a>
+        <span class="eyebrow">STEP 02 / 02</span>
+    </header>
+
+    <section class="onboard-intro">
+
+        <span class="eyebrow">A FEED AS UNIQUE AS YOU</span>
+
+        <h1>Follow your curiosity.</h1>
+
+        <p>
+            Choose at least three topics you love.
+            We'll build your feed around them.
+        </p>
+
+    </section>
+
+    <section id="interestGrid" class="interest-grid"></section>
+
+    <div class="onboard-bottom">
+
+        <div>
+            <strong id="selectionCount">0 topics selected</strong>
+            <p>You can change your interests anytime.</p>
+        </div>
+
+        <button id="continueBtn" class="submit-btn" disabled>
+            <span>Discover my feed</span>
+            <span>→</span>
+        </button>
+
+    </div>
+
+    <p id="authError" role="alert"></p>
+
+</main>
+
+<script type="module">
+
+import { auth, db } from "./firebase.js";
+
+import {
+    onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+import {
+    doc,
+    getDoc,
+    setDoc,
+    serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+
+const topics = [
+    { name: "Technology", image: "photo-1518770660439-4636190af475" },
+    { name: "Travel", image: "photo-1464822759023-fed622ff2c3b" },
+    { name: "Lifestyle", image: "photo-1494438639946-1ebd1d20bf85" },
+    { name: "Sports", image: "photo-1534438327276-14e5300c3a48" },
+    { name: "Art", image: "photo-1513364776144-60967b0f800f" },
+    { name: "Nature", image: "photo-1470071459604-3b5ec3a7fe05" },
+    { name: "Education", image: "photo-1507842217343-583bb7270b66" },
+    { name: "Gaming", image: "photo-1542751371-adc38448a05e" },
+    { name: "Fashion", image: "photo-1483985988355-763728e1935b" },
+    { name: "Food", image: "photo-1504674900247-0877df9cc836" },
+    { name: "Music", image: "photo-1511379938547-c1f69419868d" },
+    { name: "Photography", image: "photo-1516035069371-29a1b244cc32" },
+    { name: "Business", image: "photo-1486406146926-c627a92ad1ab" },
+    { name: "Fitness", image: "photo-1517836357463-d25dfeac3438" },
+    { name: "Science", image: "photo-1532094349884-543bc11b234d" },
+    { name: "Movies", image: "photo-1489599849927-2ee91cede3ba" },
+    { name: "Books", image: "photo-1495446815901-a7297e633e8d" },
+    { name: "Architecture", image: "photo-1487958449943-2429e8be8625" },
+    { name: "Animals", image: "photo-1543466835-00a7907e9de1" },
+    { name: "Wellness", image: "photo-1544367567-0f2fcb009e0b" }
+];
+
+
+
+const selected = new Set();
+
+let currentUser = null;
+let saving = false;
+
+const grid = document.getElementById("interestGrid");
+const continueBtn = document.getElementById("continueBtn");
+
+function renderTopics() {
+
+    grid.innerHTML = topics.map(topic => `
+
+        <button
+            class="interest-tile ${selected.has(topic.name) ? "chosen" : ""}"
+            data-topic="${topic.name}"
+            aria-pressed="${selected.has(topic.name)}"
+            style="background-image:
+                linear-gradient(transparent, #000000b0),
+                url('https://images.unsplash.com/${topic.image}?auto=format&fit=crop&w=600&q=80')">
+
+            <span class="selection-mark">
+                ${selected.has(topic.name) ? "✓" : "+"}
+            </span>
+
+            <span class="topic-name">${topic.name}</span>
+
+        </button>
+
+    `).join("");
+
+    document.getElementById("selectionCount").textContent =
+        `${selected.size} topics selected`;
+
+    continueBtn.disabled =
+        selected.size < 1|| !currentUser || saving;
+}
+
+grid.addEventListener("click", event => {
+
+    const tile = event.target.closest(".interest-tile");
+
+    if (!tile || saving) return;
+
+    const topic = tile.dataset.topic;
+
+    if (selected.has(topic)) {
+        selected.delete(topic);
+    } else {
+        selected.add(topic);
+    }
+
+    renderTopics();
+});
+
+onAuthStateChanged(auth, async user => {
+
+    if (!user) {
+        window.location.replace("index.html");
+        return;
+    }
+
+    try {
+
+        const snapshot = await getDoc(
+            doc(db, "users", user.uid)
+        );
+
+        if (snapshot.exists() && snapshot.data().onboardingComplete) {
+            window.location.replace("feed.html");
+            return;
+        }
+
+        currentUser = user;
+
+        renderTopics();
+
+    } catch (error) {
+        document.getElementById("authError").textContent =
+            error.message;
+    }
+});
+
+continueBtn.onclick = async () => {
+
+    if (!currentUser || selected.size < 3 || saving) return;
+
+    saving = true;
+
+    continueBtn.disabled = true;
+    continueBtn.textContent = "Creating your feed...";
+
+    try {
+
+        const interests = [...selected];
+
+        await setDoc(
+            doc(db, "users", currentUser.uid),
+            {
+                interests,
+                categoryScores: {},
+                onboardingComplete: true,
+                updatedAt: serverTimestamp()
+            },
+            { merge: true }
+        );
+
+        window.location.replace("feed.html");
+
+    } catch (error) {
+
+        document.getElementById("authError").textContent =
+            error.message;
+
+        saving = false;
+
+        continueBtn.textContent = "Discover my feed →";
+
+        renderTopics();
+    }
+};
+
+renderTopics();
+
+</script>
+
+</body>
+</html>

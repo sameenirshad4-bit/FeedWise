@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FeedWise — Discover your world</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+<aside class="sidebar">
+
+    <div class="brand">feedwise<span>.</span></div>
+    <div class="tagline">Your world, curated.</div>
+
+    <nav id="navigation">
+        <button data-page="home" class="active">
+            <i data-lucide="house"></i> Home
+        </button>
+        <button data-page="explore">
+            <i data-lucide="compass"></i> Explore
+        </button>
+        <button data-page="reels">
+            <i data-lucide="clapperboard"></i> Reels
+        </button>
+        <button data-page="saved">
+            <i data-lucide="bookmark"></i> Saved
+        </button>
+        <button data-page="profile">
+            <i data-lucide="user-round"></i> Profile
+        </button>
+        <button data-page="preferences">
+            <i data-lucide="sliders-horizontal"></i> My algorithm
+        </button>
+    </nav>
+
+    <button id="createBtn" class="primary">
+        <i data-lucide="plus"></i> Create post
+    </button>
+
+    <div class="account">
+        <div class="avatar" id="userAvatar">U</div>
+        <div>
+            <strong id="userName">Loading...</strong>
+            <small>Personal account</small>
+        </div>
+    </div>
+
+    <button id="logoutBtn" class="logout">
+        <i data-lucide="log-out"></i> Sign out
+    </button>
+
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+        <div>
+            <span class="eyebrow">DISCOVER SOMETHING GOOD</span>
+            <h1 id="pageTitle">For you.</h1>
+        </div>
+        <div class="search">
+            <i data-lucide="search"></i>
+            <input id="searchInput" placeholder="Search FeedWise">
+        </div>
+    </header>
+
+    <section id="welcome" class="welcome">
+        <div>
+            <span class="eyebrow">THE DAILY EDIT</span>
+            <h2>A little more you.</h2>
+            <p>A collection of moments, ideas and stories shaped by your curiosity.</p>
+        </div>
+    </section>
+
+    <section id="stories" class="stories"></section>
+
+    <div id="filters" class="filters"></div>
+
+    <div id="status">Connecting to your personal feed...</div>
+
+    <section id="content"></section>
+
+</main>
+
+<aside class="rightbar">
+
+    <div class="insights">
+        <span class="eyebrow">LIVE PERSONALISATION</span>
+        <h2>Your evolving interests.</h2>
+        <p>Your activity changes what appears in your feed.</p>
+        <div id="interestStats"></div>
+        <div class="activity-count" id="activityCount"></div>
+    </div>
+
+    <section class="trending">
+        <span class="eyebrow">THE DISCOVERY LIST</span>
+        <h2>Trending now.</h2>
+        <div id="trendingList"></div>
+        <button id="simulateBtn" class="outline">
+            Simulate trend changes
+        </button>
+    </section>
+
+    <footer>
+        FeedWise © 2026<br>
+        Discover intentionally.
+    </footer>
+
+</aside>
+
+<dialog id="composer">
+    <form id="postForm">
+        <h2>Create a post.</h2>
+        <input id="postTitle" placeholder="Title" required maxlength="100">
+        <textarea id="postBody" placeholder="Share something..." required maxlength="1000"></textarea>
+        <select id="postCategory"></select>
+        <input id="postImage" type="url" placeholder="Image URL (optional)">
+        <button class="primary" type="submit">Publish</button>
+        <button class="outline" type="button" id="closeComposer">Cancel</button>
+    </form>
+</dialog>
+
+<dialog id="storyDialog">
+    <button class="outline" id="closeStory">Close</button>
+    <div id="storyContent"></div>
+</dialog>
+
+<div id="toast" role="status"></div>
+
+<script type="module" src="app.js"></script>
+
+</body>
+</html>
